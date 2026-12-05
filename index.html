@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10264a">
+  <meta name="description" content="DAVID STUDY HUB — learn, share notes, complete assignments and study together.">
+  <title>DAVID STUDY HUB</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#"><span class="brand-mark">D</span><span>DAVID <b>STUDY HUB</b></span></a>
+  <button class="menu-button" id="menuButton" aria-label="Toggle navigation">☰</button>
+  <nav id="navigation"><a href="#features">Features</a><a href="#how-it-works">How it works</a><a href="#about">About</a><a class="nav-cta" href="#account">Get started</a></nav>
+</header>
+<main>
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">LEARN • SHARE • GROW</p>
+      <h1>Your classroom.<br><span>Your community.</span></h1>
+      <p class="hero-text">A place for students and teachers to share notes, work on assignments, take tests and learn together.</p>
+      <div class="hero-actions"><a class="button primary" href="#account">Create an account</a><a class="button secondary" href="#features">See features</a></div>
+      <p class="small-note">A learning space for everyone.</p>
+    </div>
+    <div class="hero-panel">
+      <div class="panel-top"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="panel-label">YOUR STUDY SPACE</span></div>
+      <div class="welcome-card"><div class="welcome-icon">✦</div><p class="muted">WELCOME TO</p><h2>DAVID STUDY HUB</h2><p>Make every lesson count.</p></div>
+      <div class="preview-grid">
+        <div class="preview-item"><span>▤</span><b>Study notes</b><small>Learn at your pace</small></div>
+        <div class="preview-item"><span>✓</span><b>Assignments</b><small>Stay on track</small></div>
+        <div class="preview-item"><span>✎</span><b>Online tests</b><small>Check your progress</small></div>
+        <div class="preview-item"><span>◎</span><b>Group chat</b><small>Learn together</small></div>
+      </div>
+    </div>
+  </section>
+  <section class="section" id="features">
+    <div class="section-heading"><p class="eyebrow">WHAT YOU CAN DO</p><h2>Everything for better learning</h2><p>One organized space for teachers and students.</p></div>
+    <div class="feature-grid">
+      <article class="feature-card"><div class="feature-icon blue">▤</div><h3>Share notes</h3><p>Upload and access learning materials in one place.</p></article>
+      <article class="feature-card"><div class="feature-icon gold">✎</div><h3>Tests & quizzes</h3><p>Teachers can set tests and students can submit answers.</p></article>
+      <article class="feature-card"><div class="feature-icon purple">✉</div><h3>Assignments</h3><p>Keep track of tasks, instructions and due dates.</p></article>
+      <article class="feature-card"><div class="feature-icon green">◎</div><h3>Group chat</h3><p>Discuss lessons and ask questions with your group.</p></article>
+      <article class="feature-card"><div class="feature-icon orange">#</div><h3>Join with a code</h3><p>Use a group code to find the right study space.</p></article>
+      <article class="feature-card"><div class="feature-icon pink">♧</div><h3>Teacher & student areas</h3><p>Tools and spaces designed for each role.</p></article>
+    </div>
+  </section>
+  <section class="account-section" id="account">
+    <div class="account-intro"><p class="eyebrow">JOIN THE HUB</p><h2>Create your account</h2><p>Choose the account type that matches how you will use DAVID STUDY HUB.</p>
+      <div class="security-note"><b>Teacher safety rule</b><p>Teacher accounts remain pending until identity-document and face-match age verification is completed through an approved provider. Selecting Teacher does not grant teaching permissions.</p></div>
+    </div>
+    <div class="account-card">
+      <div class="tabs"><button class="tab active" data-tab="register" type="button">Register</button><button class="tab" data-tab="login" type="button">Login</button></div>
+      <form id="registerForm">
+        <label for="role">I am registering as</label>
+        <select id="role" required><option value="student">Student</option><option value="teacher">Teacher (18+ verification required)</option></select>
+        <label for="fullName">Full name</label><input id="fullName" autocomplete="name" placeholder="Enter your full name" required>
+        <label for="email">Email address</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+        <div id="dobWrap" hidden><label for="dob">Date of birth (teacher applicants only)</label><input id="dob" type="date"></div>
+        <label for="password">Password</label><input id="password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required>
+        <div id="teacherInfo" class="teacher-info" hidden><b>Teacher verification required</b><p>Your account will remain pending until secure identity and age verification is completed. Do not upload identity documents or face photos on this page.</p></div>
+        <button class="button primary submit-button" type="submit">Create account</button>
+        <p class="form-foot">By registering, you agree to use the hub respectfully and follow its learning community rules.</p>
+      </form>
+      <form id="loginForm" hidden>
+        <label for="loginEmail">Email address</label><input id="loginEmail" type="email" autocomplete="email" placeholder="you@example.com" required>
+        <label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Your password" required>
+        <button class="button primary submit-button" type="submit">Login</button>
+      </form>
+      <p id="formMessage" class="form-message" role="status" aria-live="polite"></p>
+      <button id="logoutButton" class="button secondary submit-button" type="button" hidden>Logout</button>
+    </div>
+  </section>
+
+  <section class="test-hub" id="testHub" hidden>
+    <div class="test-hub-head">
+      <div><p class="eyebrow">LEARNING ASSESSMENTS</p><h2>Tests & examinations</h2><p id="dashboardWelcome">Welcome to your study space.</p></div>
+      <button id="refreshTests" class="button secondary" type="button">Refresh tests</button>
+    </div>
+    <div id="teacherTestArea" hidden>
+      <div class="test-card">
+        <h3>Create a test manually</h3>
+        <p class="test-help">Write your own questions. No AI service or API key is needed.</p>
+        <form id="createTestForm">
+          <div class="test-fields">
+            <div><label for="testSubject">Subject</label><select id="testSubject" required><option value="">Choose subject</option><option>Mathematics</option><option>English Language</option><option>Basic Science</option><option>Biology</option><option>Chemistry</option><option>Physics</option><option>Computer Studies</option><option>Social Studies</option><option>Economics</option><option>Government</option><option>Geography</option><option>History</option><option>Literature</option><option>Other</option></select></div>
+            <div><label for="testTopic">Topic</label><input id="testTopic" placeholder="e.g. Algebra" required maxlength="100"></div>
+            <div><label for="testLevel">Difficulty</label><select id="testLevel"><option>Easy</option><option selected>Medium</option><option>Hard</option></select></div>
+            <div><label for="testDuration">Duration (minutes)</label><input id="testDuration" type="number" min="1" max="180" value="30" required></div>
+          </div>
+          <div class="question-builder-head"><h4>Questions</h4><button id="addQuestion" class="button secondary" type="button">+ Add question</button></div>
+          <div id="questionEditor"></div>
+          <button class="button primary submit-button" id="publishTestButton" type="submit">Publish test</button>
+          <p class="form-message" id="testCreateMessage" role="status"></p>
+        </form>
+      </div>
+      <div class="test-card"><h3>Your published tests</h3><div id="teacherTests" class="test-list"></div></div>
+    </div>
+    <div id="studentTestArea" hidden>
+      <div class="test-card"><h3>Available tests</h3><p class="test-help">Choose a subject and topic test assigned to learners.</p><div id="availableTests" class="test-list"></div></div>
+      <div id="takeTestPanel" class="test-card" hidden></div>
+    </div>
+    <p id="testHubMessage" class="form-message" role="status"></p>
+  </section>
+
+  <section class="section about" id="how-it-works">
+    <div class="section-heading"><p class="eyebrow">SIMPLE TO USE</p><h2>How the hub will work</h2></div>
+    <div class="steps"><div><span>01</span><h3>Create an account</h3><p>Register as a student or teacher.</p></div><div><span>02</span><h3>Join a study group</h3><p>Find a class or enter its invitation code.</p></div><div><span>03</span><h3>Learn together</h3><p>Read notes, chat, submit work and take tests.</p></div></div>
+  </section>
+</main>
+<footer id="about"><a class="brand footer-brand" href="#"><span class="brand-mark">D</span><span>DAVID <b>STUDY HUB</b></span></a><p>Learn together. Achieve together.</p><small>© <span id="year"></span> DAVID STUDY HUB. All rights reserved.</small></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
