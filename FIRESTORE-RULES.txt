@@ -2,61 +2,114 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
-    function myProfile() {
-      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
-    }
+    function profileExists() { return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)); }
+    function myProfile() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
     function isApprovedTeacher() {
-      return signedIn()
-        && myProfile().role == 'teacher'
+      return profileExists() && myProfile().role == 'teacher'
         && myProfile().accountStatus == 'active'
         && myProfile().teacherVerificationStatus == 'verified';
     }
+    function isGroupMember(groupId) {
+      return signedIn() && exists(/databases/$(database)/documents/studyGroups/$(groupId)/members/$(request.auth.uid));
+    }
+    function isGroupOwner(groupId) {
+      return signedIn() && exists(/databases/$(database)/documents/studyGroups/$(groupId))
+        && get(/databases/$(database)/documents/studyGroups/$(groupId)).data.creatorUid == request.auth.uid;
+    }
 
     match /users/{userId} {
-      allow create: if signedIn()
-        && request.auth.uid == userId
+      allow create: if signedIn() && request.auth.uid == userId
         && request.resource.data.uid == userId
-        && request.resource.data.role in ['student', 'teacher']
-        && request.resource.data.accountStatus ==
-          (request.resource.data.role == 'teacher' ? 'pending_verification' : 'active')
-        && request.resource.data.teacherVerificationStatus ==
-          (request.resource.data.role == 'teacher' ? 'pending' : 'not_applicable');
+        && request.resource.data.role in ['student','teacher']
+        && request.resource.data.accountStatus == (request.resource.data.role == 'teacher' ? 'pending_verification' : 'active')
+        && request.resource.data.teacherVerificationStatus == (request.resource.data.role == 'teacher' ? 'pending' : 'not_applicable');
       allow read: if signedIn() && request.auth.uid == userId;
       allow update, delete: if false;
     }
 
     match /tests/{testId} {
-      allow create: if isApprovedTeacher()
-        && request.resource.data.creatorUid == request.auth.uid
-        && request.resource.data.status == 'published'
-        && request.resource.data.questions is list
+      allow create: if isApprovedTeacher() && request.resource.data.creatorUid == request.auth.uid
+        && request.resource.data.status == 'published' && request.resource.data.questions is list
         && request.resource.data.questionCount == request.resource.data.questions.size();
       allow read: if signedIn() && resource.data.status == 'published';
-      allow update, delete: if isApprovedTeacher()
-        && resource.data.creatorUid == request.auth.uid;
-    }
-
-    match /testAnswerKeys/{testId} {
-      allow create: if isApprovedTeacher()
-        && request.resource.data.creatorUid == request.auth.uid
-        && exists(/databases/$(database)/documents/tests/$(testId))
-        && get(/databases/$(database)/documents/tests/$(testId)).data.creatorUid == request.auth.uid;
-      allow read: if isApprovedTeacher() && resource.data.creatorUid == request.auth.uid;
       allow update, delete: if isApprovedTeacher() && resource.data.creatorUid == request.auth.uid;
     }
-
+    match /testAnswerKeys/{testId} {
+      allow create: if isApprovedTeacher() && request.resource.data.creatorUid == request.auth.uid
+        && exists(/databases/$(database)/documents/tests/$(testId))
+        && get(/databases/$(database)/documents/tests/$(testId)).data.creatorUid == request.auth.uid;
+      allow read, update, delete: if isApprovedTeacher() && resource.data.creatorUid == request.auth.uid;
+    }
     match /testAttempts/{attemptId} {
-      allow create: if signedIn()
-        && request.resource.data.studentUid == request.auth.uid
+      allow create: if signedIn() && request.resource.data.studentUid == request.auth.uid
         && request.resource.data.status == 'submitted'
         && exists(/databases/$(database)/documents/tests/$(request.resource.data.testId))
         && get(/databases/$(database)/documents/tests/$(request.resource.data.testId)).data.status == 'published';
-      allow read: if signedIn() &&
-        (resource.data.studentUid == request.auth.uid ||
-          (isApprovedTeacher()
-            && exists(/databases/$(database)/documents/tests/$(resource.data.testId))
-            && get(/databases/$(database)/documents/tests/$(resource.data.testId)).data.creatorUid == request.auth.uid));
+      allow read: if signedIn() && (resource.data.studentUid == request.auth.uid ||
+        (isApprovedTeacher() && exists(/databases/$(database)/documents/tests/$(resource.data.testId))
+        && get(/databases/$(database)/documents/tests/$(resource.data.testId)).data.creatorUid == request.auth.uid));
       allow update, delete: if false;
+    }
+
+    match /notes/{noteId} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.authorUid == request.auth.uid
+        && request.resource.data.title is string && request.resource.data.title.size() <= 120
+        && request.resource.data.body is string && request.resource.data.body.size() <= 6000;
+      allow update, delete: if signedIn() && resource.data.authorUid == request.auth.uid;
+    }
+    match /assignments/{assignmentId} {
+      allow read: if signedIn() && resource.data.status == 'published';
+      allow create: if isApprovedTeacher() && request.resource.data.creatorUid == request.auth.uid
+        && request.resource.data.status == 'published';
+      allow update, delete: if isApprovedTeacher() && resource.data.creatorUid == request.auth.uid;
+    }
+    match /assignmentSubmissions/{submissionId} {
+      allow create: if signedIn() && request.resource.data.studentUid == request.auth.uid
+        && request.resource.data.status == 'submitted'
+        && exists(/databases/$(database)/documents/assignments/$(request.resource.data.assignmentId))
+        && get(/databases/$(database)/documents/assignments/$(request.resource.data.assignmentId)).data.status == 'published';
+      allow read: if signedIn() && (resource.data.studentUid == request.auth.uid ||
+        (isApprovedTeacher() && exists(/databases/$(database)/documents/assignments/$(resource.data.assignmentId))
+        && get(/databases/$(database)/documents/assignments/$(resource.data.assignmentId)).data.creatorUid == request.auth.uid));
+      allow update, delete: if false;
+    }
+    match /studyGroups/{groupId} {
+      allow create: if isApprovedTeacher() && request.resource.data.creatorUid == request.auth.uid
+        && request.resource.data.status == 'active';
+      allow read: if signedIn() && (resource.data.status == 'active');
+      allow update, delete: if isApprovedTeacher() && resource.data.creatorUid == request.auth.uid;
+      match /members/{memberUid} {
+        allow read: if signedIn() && (memberUid == request.auth.uid || isGroupOwner(groupId) || isGroupMember(groupId));
+        allow create: if signedIn() && memberUid == request.auth.uid
+          && request.resource.data.uid == request.auth.uid
+          && exists(/databases/$(database)/documents/studyGroups/$(groupId))
+          && get(/databases/$(database)/documents/studyGroups/$(groupId)).data.status == 'active'
+          && (isGroupOwner(groupId) ||
+            (request.resource.data.inviteCode is string
+              && exists(/databases/$(database)/documents/groupInvites/$(request.resource.data.inviteCode))
+              && get(/databases/$(database)/documents/groupInvites/$(request.resource.data.inviteCode)).data.groupId == groupId));
+        allow update, delete: if signedIn() && memberUid == request.auth.uid;
+      }
+      match /messages/{messageId} {
+        allow read: if isGroupMember(groupId);
+        allow create: if isGroupMember(groupId) && request.resource.data.senderUid == request.auth.uid
+          && request.resource.data.text is string && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 1000;
+        allow update, delete: if false;
+      }
+    }
+    match /groupInvites/{code} {
+      allow read: if signedIn();
+      allow create: if isApprovedTeacher() && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.groupId is string;
+      allow update, delete: if false;
+    }
+    match /announcements/{announcementId} {
+      allow read: if signedIn() && resource.data.status == 'published';
+      allow create: if isApprovedTeacher() && request.resource.data.creatorUid == request.auth.uid
+        && request.resource.data.status == 'published';
+      allow update, delete: if isApprovedTeacher() && resource.data.creatorUid == request.auth.uid;
     }
   }
 }

@@ -37,12 +37,13 @@
   <section class="section" id="features">
     <div class="section-heading"><p class="eyebrow">WHAT YOU CAN DO</p><h2>Everything for better learning</h2><p>One organized space for teachers and students.</p></div>
     <div class="feature-grid">
-      <article class="feature-card"><div class="feature-icon blue">▤</div><h3>Share notes</h3><p>Upload and access learning materials in one place.</p></article>
-      <article class="feature-card"><div class="feature-icon gold">✎</div><h3>Tests & quizzes</h3><p>Teachers can set tests and students can submit answers.</p></article>
-      <article class="feature-card"><div class="feature-icon purple">✉</div><h3>Assignments</h3><p>Keep track of tasks, instructions and due dates.</p></article>
-      <article class="feature-card"><div class="feature-icon green">◎</div><h3>Group chat</h3><p>Discuss lessons and ask questions with your group.</p></article>
-      <article class="feature-card"><div class="feature-icon orange">#</div><h3>Join with a code</h3><p>Use a group code to find the right study space.</p></article>
-      <article class="feature-card"><div class="feature-icon pink">♧</div><h3>Teacher & student areas</h3><p>Tools and spaces designed for each role.</p></article>
+      <button type="button" class="feature-card feature-open" data-feature="notes"><div class="feature-icon blue">▤</div><h3>Share notes</h3><p>Upload and access learning materials in one place.</p></button>
+      <button type="button" class="feature-card feature-open" data-feature="tests"><div class="feature-icon gold">✎</div><h3>Tests & quizzes</h3><p>Teachers can set tests and students can submit answers.</p></button>
+      <button type="button" class="feature-card feature-open" data-feature="assignments"><div class="feature-icon purple">✉</div><h3>Assignments</h3><p>Keep track of tasks, instructions and due dates.</p></button>
+      <button type="button" class="feature-card feature-open" data-feature="chat"><div class="feature-icon green">◎</div><h3>Group chat</h3><p>Discuss lessons and ask questions with your group.</p></button>
+      <button type="button" class="feature-card feature-open" data-feature="groups"><div class="feature-icon orange">#</div><h3>Join with a code</h3><p>Use a group code to find the right study space.</p></button>
+      <button type="button" class="feature-card feature-open" data-feature="dashboard"><div class="feature-icon pink">♧</div><h3>Teacher & student areas</h3><p>Tools and spaces designed for each role.</p></button>
+      <button type="button" class="feature-card feature-open" data-feature="notifications"><div class="feature-icon blue">♢</div><h3>Notifications</h3><p>See new assignments, tests and school announcements.</p></button>
     </div>
   </section>
   <section class="account-section" id="account">
@@ -101,6 +102,57 @@
       <div id="takeTestPanel" class="test-card" hidden></div>
     </div>
     <p id="testHubMessage" class="form-message" role="status"></p>
+  </section>
+
+
+  <section class="workspace section" id="workspace" hidden>
+    <div class="workspace-heading"><div><p class="eyebrow">YOUR LEARNING SPACE</p><h2 id="workspaceTitle">Study dashboard</h2><p id="workspaceStatus">Choose a feature to get started.</p></div><button id="workspaceRefresh" class="button secondary" type="button">Refresh</button></div>
+    <div class="workspace-layout">
+      <aside class="workspace-nav" aria-label="Study features">
+        <button type="button" data-panel="dashboard" class="workspace-tab active">Overview</button>
+        <button type="button" data-panel="notes" class="workspace-tab">Share notes</button>
+        <button type="button" data-panel="tests" class="workspace-tab">Tests & quizzes</button>
+        <button type="button" data-panel="assignments" class="workspace-tab">Assignments</button>
+        <button type="button" data-panel="groups" class="workspace-tab">Study groups</button>
+        <button type="button" data-panel="chat" class="workspace-tab">Group chat</button>
+        <button type="button" data-panel="announcements" class="workspace-tab">Announcements</button>
+        <button type="button" data-panel="notifications" class="workspace-tab">Notifications</button>
+      </aside>
+      <div class="workspace-main">
+        <section class="workspace-panel" id="panel-dashboard">
+          <div class="dashboard-welcome"><h3 id="dashboardName">Welcome!</h3><p>Everything you need to learn, share and stay organized.</p></div>
+          <div class="dashboard-shortcuts">
+            <button type="button" data-panel="notes"><b>▤ Share notes</b><span>Post notes and learning materials</span></button>
+            <button type="button" data-panel="tests"><b>✎ Tests & quizzes</b><span>Take available assessments</span></button>
+            <button type="button" data-panel="assignments"><b>✓ Assignments</b><span>View tasks and submit your work</span></button>
+            <button type="button" data-panel="groups"><b>◎ Study groups</b><span>Create or join a learning group</span></button>
+            <button type="button" data-panel="notifications"><b>♢ Notifications</b><span>See recent learning updates</span></button>
+          </div>
+          <div class="feature-card-inner"><h3>Account status</h3><p id="accountRoleStatus">Loading account status…</p></div>
+        </section>
+        <section class="workspace-panel" id="panel-notes" hidden>
+          <div class="feature-card-inner"><h3>Share a study note</h3><p>Share helpful explanations, revision notes or a learning file with signed-in members.</p>
+            <form id="noteForm" class="feature-form"><label>Title<input id="noteTitle" maxlength="120" required placeholder="e.g. Algebra revision notes"></label><label>Subject<input id="noteSubject" maxlength="80" required placeholder="e.g. Mathematics"></label><label>Notes<textarea id="noteBody" maxlength="6000" required placeholder="Write your notes here…"></textarea></label><label>Attach a file (optional, max 10 MB)<input id="noteFile" type="file" accept=".pdf,.txt,.png,.jpg,.jpeg,.webp,.doc,.docx,.ppt,.pptx"></label><button class="button primary" type="submit">Share note</button><p class="inline-message" id="noteMessage" role="status"></p></form>
+          </div><div class="feature-card-inner"><h3>Shared learning materials</h3><div id="notesList" class="feed-list">Loading notes…</div></div>
+        </section>
+        <section class="workspace-panel" id="panel-tests" hidden><div class="feature-card-inner"><h3>Tests & quizzes</h3><p>Use the manual test system below. Teacher publishing remains restricted to verified teacher accounts.</p><button class="button primary" id="openTests" type="button">Open tests and quizzes</button></div></section>
+        <section class="workspace-panel" id="panel-assignments" hidden>
+          <div class="feature-card-inner" id="assignmentCreateWrap"><h3>Create an assignment</h3><p class="teacher-lock-note" id="assignmentTeacherNote">Teacher publishing is available only after trusted verification and approval.</p>
+            <form id="assignmentForm" class="feature-form"><label>Title<input id="assignmentTitle" maxlength="120" required></label><label>Subject<input id="assignmentSubject" maxlength="80" required></label><label>Instructions<textarea id="assignmentBody" maxlength="5000" required></textarea></label><label>Due date<input id="assignmentDue" type="date" required></label><button class="button primary" type="submit">Publish assignment</button><p class="inline-message" id="assignmentMessage" role="status"></p></form>
+          </div><div class="feature-card-inner"><h3>Available assignments</h3><div id="assignmentsList" class="feed-list">Loading assignments…</div></div><div class="feature-card-inner" id="submissionPanel" hidden><h3>Submit your work</h3><form id="submissionForm" class="feature-form"><p id="submissionFor"></p><label>Your response<textarea id="submissionText" maxlength="5000" required></textarea></label><label>Attach your work (optional, max 10 MB)<input id="submissionFile" type="file" accept=".pdf,.txt,.png,.jpg,.jpeg,.webp,.doc,.docx,.ppt,.pptx"></label><button class="button primary" type="submit">Submit assignment</button><p class="inline-message" id="submissionMessage" role="status"></p></form></div>
+        </section>
+        <section class="workspace-panel" id="panel-groups" hidden>
+          <div class="feature-card-inner"><h3>Create a study group</h3><p class="teacher-lock-note">Group creation is restricted to verified and approved teachers.</p><form id="groupCreateForm" class="feature-form"><label>Group name<input id="groupName" maxlength="80" required placeholder="e.g. SS2 Mathematics"></label><label>Subject<input id="groupSubject" maxlength="80" required></label><button class="button primary" type="submit">Create group</button><p class="inline-message" id="groupCreateMessage" role="status"></p></form></div>
+          <div class="feature-card-inner"><h3>Join with an invite code</h3><form id="joinGroupForm" class="feature-form"><label>Invite code<input id="joinCode" maxlength="12" required placeholder="Enter group code"></label><button class="button secondary" type="submit">Join group</button><p class="inline-message" id="joinGroupMessage" role="status"></p></form></div>
+          <div class="feature-card-inner"><h3>Your study groups</h3><div id="groupsList" class="feed-list">Loading groups…</div></div>
+        </section>
+        <section class="workspace-panel" id="panel-chat" hidden><div class="feature-card-inner"><h3 id="chatHeading">Group discussion</h3><p id="chatHint">Choose one of your study groups to open its discussion.</p><div id="chatMessages" class="chat-messages"></div><form id="chatForm" class="chat-form"><label class="sr-only" for="chatInput">Message</label><input id="chatInput" maxlength="1000" placeholder="Write a message…" required><button class="button primary" type="submit">Send</button></form><p class="inline-message" id="chatMessage" role="status"></p></div></section>
+        <section class="workspace-panel" id="panel-notifications" hidden>
+          <div class="feature-card-inner"><h3>Recent notifications</h3><p>Updates from published tests, assignments and teacher announcements.</p><div id="notificationsList" class="feed-list">Open this section to load recent updates.</div></div>
+        </section>
+        <section class="workspace-panel" id="panel-announcements" hidden><div class="feature-card-inner"><h3>Post an announcement</h3><p class="teacher-lock-note">Only verified and approved teachers can publish announcements.</p><form id="announcementForm" class="feature-form"><label>Title<input id="announcementTitle" maxlength="120" required></label><label>Announcement<textarea id="announcementBody" maxlength="3000" required></textarea></label><button class="button primary" type="submit">Publish announcement</button><p class="inline-message" id="announcementMessage" role="status"></p></form></div><div class="feature-card-inner"><h3>Latest announcements</h3><div id="announcementsList" class="feed-list">Loading announcements…</div></div></section>
+      </div>
+    </div>
   </section>
 
   <section class="section about" id="how-it-works">
